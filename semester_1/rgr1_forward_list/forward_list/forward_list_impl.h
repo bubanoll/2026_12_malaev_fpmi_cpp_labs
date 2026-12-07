@@ -40,7 +40,7 @@ private:
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position_ == other.position_;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
@@ -56,6 +56,7 @@ private:
         }
 
     private:
+        friend class ForwardList;
         Node* position_;
     };
 
@@ -148,5 +149,6 @@ public:
                      ConstIterator /*last*/);
 
 private:
-    // your code goes here
+    Node* head_;
+    size_t size_;
 };
