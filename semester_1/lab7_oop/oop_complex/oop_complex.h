@@ -2,11 +2,11 @@
 #include <cmath>
 #include <iostream>
 class Complex {
-    private:
+private:
     double re;
     double im;
 
-    public:
+public:
     Complex(double r = 0, double i = 0) : re(r), im(i) {}
 
     double Real() const { return re; }

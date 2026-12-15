@@ -33,16 +33,16 @@ auto FormatTime(time_t time, bool is_utc_format) {
 #endif
 }
 
-
-int main(){
+int main() {
     std::setlocale(LC_ALL, ".UTF8");
     std::string pathIn = "input.txt";
     std::string pathOut = "output.txt";
     std::string pathLog = "log.txt";
+    
     std::ifstream file_in;
     std::ofstream file_out;
     std::ofstream file_log;
-    std::string s;
+    
     file_log.open(pathLog);
 
     file_log << FormatTime(Now(), false) << " | opening file \"" << pathIn << "\"\n";
@@ -57,48 +57,64 @@ int main(){
         file_log << FormatTime(Now(), false) << " | file \"" << pathOut << "\" has been opened successfully\n";
     }
     
-    if(!file_in.is_open()){
-
+    if (!file_in.is_open()) {
         file_log << FormatTime(Now(), false) << " | error opening file \"" << pathIn << "\"\n";
-        std::cout << "Ошибка окрытия файла :(";
-
+        std::cout << "Ошибка открытия файла :(\n";
     }
-
-    else{
+    else {
         file_log << FormatTime(Now(), false) << " | reading lines from \"" << pathIn << "\"\n";
-        std::string str;
-        while(!file_in.eof()){
-            str = "";
-            getline(file_in, str);
-            file_log << FormatTime(Now(), false) << " | got line: \"" << str << "\"\n";
-            s = s + str;
-        }
-        file_log << FormatTime(Now(), false) << " | removing duplicate words in line\n";
-        s = " " + s + " ";
-        std::string copy(s);
-        for(char &i : copy){
-            i = std::tolower(i);
-        }
-        int copy_length = copy.length();
-        while(copy_length != 0){
-            std::stringstream stream(copy);
-            std::string word;
-            if (!(stream >> word)) {
-                break;
+        std::string s;
+        
+        while (std::getline(file_in, s)) {
+            file_log << FormatTime(Now(), false) << " | got line: \"" << s << "\"\n";
+            file_log << FormatTime(Now(), false) << " | removing duplicate words in line\n";
+            
+            s = " " + s + " ";
+            std::string copy(s);
+            for (char &i : copy) {
+                i = static_cast<char>(std::tolower(static_cast<unsigned char>(i)));
             }
-            int length = word.length();
-            std::size_t first_pos = copy.find(" " + word + " ");
-            std::size_t index = copy.find(" " + word + " ", first_pos + length + 1); 
-            while(index != std::string::npos){
-                s.erase(index, length + 1);
-                copy.erase(index, length + 1);
-                index = copy.find(" " + word + " ", index);
+            
+            std::size_t copy_length = copy.length();
+            bool is_first_word = true;
+
+            while (copy_length != 0) {
+                std::stringstream stream(copy);
+                std::string word;
+
+                while (std::getline(stream, word, ' ') && word.empty()) {}
+                if (word.empty()) {
+                    break;
+                }
+
+                std::size_t length = word.length();
+                std::size_t first_pos = copy.find(" " + word + " ");
+                if (first_pos == std::string::npos) {
+                    break;
+                }
+
+                std::size_t index = copy.find(" " + word + " ", first_pos + length + 1); 
+                while (index != std::string::npos) {
+                    s.erase(index, length + 1);
+                    copy.erase(index, length + 1);
+                    index = copy.find(" " + word + " ", index);
+                }
+
+                std::string unique_word = s.substr(first_pos + 1, length);
+                file_log << FormatTime(Now(), false) << " | writing word \"" << unique_word << "\" to \"" << pathOut << "\"\n";
+                
+                if (!is_first_word) {
+                    file_out << " ";
+                }
+                file_out << unique_word;
+                is_first_word = false;
+
+                s.erase(first_pos, length + 1);
+                copy.erase(first_pos, length + 1);
+                copy_length = copy.length();
             }
-            file_log << FormatTime(Now(), false) << " | writing word \"" << s.substr(first_pos + 1, length) << "\" to \"" << pathOut << "\"\n";
-            file_out << s.substr(first_pos + 1, length) << " ";
-            s.erase(first_pos, length + 1);
-            copy.erase(first_pos, length + 1);
-            copy_length = copy.length();
+            
+            file_out << "\n";
         }
     }
     file_out.close();
@@ -106,5 +122,4 @@ int main(){
     file_log << FormatTime(Now(), false) << " | program has ended with code 0\n";
     file_log.close();
     return 0;
-    }
-    
+}
